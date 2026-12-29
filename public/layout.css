@@ -1,0 +1,26 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.5 system-ui; }
+main { max-width: 700px; margin: auto; padding: 20px 16px 64px; }
+quest-card, questline-panel, quest-progress { display: block; overflow-wrap: anywhere; }
+header, nav, label, .meta { display: flex; gap: 12px; align-items: center; }
+header, .meta { justify-content: space-between; }
+.meta { gap: 8px; flex-wrap: wrap; }
+nav { position: sticky; top: 0; }
+nav button { flex: 1; padding: 12px 2px; }
+button, input, label, summary, a { cursor: pointer; }
+button, input, a { color: inherit; font: inherit; }
+a { text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid #ffca70; outline-offset: 2px; }
+input, summary { scroll-margin-top: 100px; }
+input { width: 26px; height: 26px; margin: 0; flex-shrink: 0; }
+label { min-height: 44px; }
+summary { padding: 6px 0; }
+section { position: relative; overflow: hidden; }
+#stats { position: relative; }
+progress { display: block; margin: 12px 0 5px; }
+p { margin: 6px 0 10px; }
+small, time, footer, #note { font-size: .875rem; }
+#note { margin: 2px 0 15px; }
+details > p { margin-bottom: 16px; }
+footer { margin-top: 22px; }
+button:hover { filter: brightness(1.13); }

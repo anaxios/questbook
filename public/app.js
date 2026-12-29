@@ -1,67 +1,83 @@
-import {board, dayKey} from './engine.js'
+import { board, dayKey } from './engine.js'
+import { showCards } from './components/quest-card.js'
+import './components/questline-panel.js'
+import './components/quest-progress.js'
 
-const $ = s => document.querySelector(s)
-const tabs = [...document.querySelectorAll('nav button')]
-const escape = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;')
-  .replaceAll('>','&gt;').replaceAll('"','&quot;')
-const storage = 'questbook.local.v1'
-let tab = 0, date, data, saved = {}
-try { saved = JSON.parse(localStorage.getItem(storage)) || {} } catch {}
+const list = document.querySelector('#list')
+const note = document.querySelector('#note')
+const progress = document.querySelector('quest-progress')
+const buttons = document.querySelectorAll('nav button')
+const storageKey = 'questbook.local.v1'
 
-function render() {
-  const now = new Date()
-  const b = board(data,saved,now)
-  date = b.day
-  const {count,total,xp} = b.stats(tab ? b.quests : b.daily)
-  $('section').dataset.tab = tab
-  const title = ['Daily quests','Next up','Questlines'][tab]
-  $('#stats').innerHTML = `<small>${now.toLocaleDateString('en-US',{dateStyle:'full'})}</small>
-    <h1>${title}</h1>${count} of ${total} done · <b class="gold">${xp} XP</b>
-    <progress value="${count}" max="${total||1}" aria-label="Completion"></progress>`
-  tabs.forEach((button,i)=>button.setAttribute('aria-pressed',tab===i))
-
-  function card(q) {
-    const done = b.done(q)
-    const waiting = done ? [] : b.missing(q)
-    return `<article class="${done?'complete':''}">
-      <div class="meta"><span>${escape(q.group)}</span>
-      <span>${q.minutes?escape(q.minutes)+' min · ':''}<b class="gold">${escape(q.xp)} XP</b></span></div>
-      <label><input type="checkbox" data-key="${escape(q.key)}" ${done?'checked':''} ${waiting.length?'disabled':''}>
-      <b>${escape(q.name)}</b></label><p>${escape(q.goal)}</p>
-      ${waiting.length?'<small>Requires '+escape(waiting.join(', '))+'</small>':''}</article>`
+function start(definitions) {
+  let view = 'today'
+  let currentDay
+  let completions = {}
+  note.textContent = 'Progress is saved in this browser.'
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey))
+    if (stored && typeof stored === 'object') completions = stored
+  } catch {
+    note.textContent = 'Could not read saved progress.'
   }
 
-  const open = new Set([...document.querySelectorAll('details[open]')].map(el=>el.id))
-  const list = $('#list')
-  if (tab===2) {
-    list.innerHTML = b.lines.map((line,i)=>{
-      const progress = b.stats(line.steps)
-      return `<details id="line${i}" ${open.has('line'+i)?'open':''}>
-        <summary>${escape(line.name)} · ${progress.count}/${progress.total}</summary>
-        <p>${escape(line.goal)}</p>${line.steps.map(card).join('')}</details>`
-    }).join('')
-  } else {
-    list.innerHTML = (tab ? b.next : b.daily).map(card).join('') || 'No available quests.'
-  }
-}
+  function refresh() {
+    const now = new Date()
+    const current = board(definitions, completions, now)
+    currentDay = current.day
+    progress.update(view, current, now)
 
-tabs.forEach((button,i)=>button.onclick=()=>{ if(data){tab=i; render(); window.scrollTo(0,0)} })
-$('#list').onchange = event => {
-  const key = event.target.dataset.key
-  saved[key] = event.target.checked
-  try { localStorage.setItem(storage,JSON.stringify(saved)) }
-  catch { $('#note').textContent = 'Checks last only until you reload.' }
-  render()
-  document.querySelector('input[data-key="'+CSS.escape(key)+'"]')?.focus({preventScroll:true})
+    if (view === 'lines') {
+      current.lines.forEach((questline, index) => {
+        // Questlines have no persistent ID. The loaded file order stays fixed.
+        if (!list.children[index]) list.append(document.createElement('questline-panel'))
+        list.children[index].update(questline, current)
+      })
+      return
+    }
+
+    const quests = view === 'today' ? current.daily : current.next
+    if (!quests.length) {
+      if (list.contains(document.activeElement)) document.querySelector('nav [aria-pressed=true]').focus()
+      list.textContent = 'No available quests.'
+      return
+    }
+    if (!list.childElementCount) list.replaceChildren()
+    showCards(list, quests, current)
+  }
+
+  for (const button of buttons) {
+    button.onclick = () => {
+      if (button.value === view) return
+      view = button.value
+      for (const item of buttons) item.setAttribute('aria-pressed', item === button)
+      list.replaceChildren()
+      refresh()
+      window.scrollTo(0, 0)
+    }
+  }
+
+  list.addEventListener('completion-change', ({ detail }) => {
+    completions[detail.progressKey] = detail.completed
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(completions))
+    } catch {
+      note.textContent = 'Checks last only until you reload.'
+    }
+    refresh()
+  })
+
+  refresh()
+  setInterval(() => {
+    if (dayKey(new Date()) !== currentDay) refresh()
+  }, 30000)
 }
 
 try {
-  const response = await fetch('quests.json',{cache:'no-store'})
+  const response = await fetch('quests.json', { cache: 'no-store' })
   if (!response.ok) throw Error(response.status)
-  data = await response.json()
-  render()
-  setInterval(()=>{ if(dayKey(new Date())!==date) render() },30000)
+  start(await response.json())
 } catch (error) {
-  $('#note').textContent = 'Could not load quests. Check quests.json and reload.'
+  note.textContent = 'Could not load quests. Check quests.json and reload.'
   console.error(error)
 }
