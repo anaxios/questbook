@@ -1,0 +1,9 @@
+{
+  "name": "questbook",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --check public/app.js && node --test",
+    "art": "node scripts/art.cjs"
+  }
+}

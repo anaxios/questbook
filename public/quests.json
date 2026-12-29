@@ -1,0 +1,26 @@
+{
+  "daily": [
+    {"id":"desk","name":"Clear the workbench","goal":"Put three things back where they belong.","minutes":3,"xp":10},
+    {"id":"plan","name":"Chart a course","goal":"Choose one project and write down its next action.","minutes":5,"xp":10},
+    {"id":"review","name":"Weekly reckoning","goal":"Review your wins and choose one priority for next week.","minutes":10,"xp":20,"days":[0]}
+  ],
+  "lines": [
+    {
+      "name":"The tinker's workshop",
+      "goal":"Automate a small repetitive job.",
+      "steps":[
+        {"id":"observe","name":"Find the bottleneck","goal":"Time a task you repeat often and note its inputs.","minutes":5,"xp":15},
+        {"id":"build","name":"Build a prototype","goal":"Try automating one step with sample data.","minutes":15,"xp":25,"requires":["observe"]},
+        {"id":"compare","name":"Run the trial","goal":"Compare the result and time against your original run.","minutes":5,"xp":30,"requires":["build"]}
+      ]
+    },
+    {
+      "name":"Field journal",
+      "goal":"Make one useful discovery easy to find again.",
+      "steps":[
+        {"id":"record","name":"Capture a discovery","goal":"Write down one useful trick you learned recently.","minutes":3,"xp":10},
+        {"id":"share","name":"Leave a trail","goal":"Add search keywords and test finding the note.","minutes":3,"xp":15,"requires":["record"]}
+      ]
+    }
+  ]
+}

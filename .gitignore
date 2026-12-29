@@ -1,0 +1,6 @@
+.env*
+node_modules/
+private/
+compose.override.yaml
+.openai/
+.DS_Store
