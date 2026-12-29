@@ -1,13 +1,17 @@
+import { celebrateCompletion } from './confetti.js'
+
 export class QuestCard extends HTMLElement {
   connectedCallback() {
     if (this.firstElementChild) return
     this.append(document.getElementById('quest-card').content.cloneNode(true))
     this.input = this.querySelector('input')
     this.input.addEventListener('change', () => {
+      const origin = this.input.checked ? this.input.getBoundingClientRect() : null
       this.dispatchEvent(new CustomEvent('completion-change', {
         bubbles: true,
         detail: { progressKey: this.progressKey, completed: this.input.checked }
       }))
+      if (origin) celebrateCompletion(origin)
     })
   }
 
