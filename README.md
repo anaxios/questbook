@@ -38,3 +38,14 @@ Progress lives in browser local storage, scoped to the site address and browser 
 Node 20+ runs `npm test` and `npm run art` without installing dependencies. The latter regenerates the SVGs. Serve the entire public directory as static files.
 
 See [LICENSE](LICENSE) for the GNU GPL v3 license.
+
+## UI structure
+
+Read the [domain glossary](docs/glossary.md) before changing behavior.
+
+- `public/index.html` owns the page and reusable HTML templates.
+- `public/components/` defines the native Web Components. They use light DOM so the shared styles apply to ordinary checkboxes, progress bars and disclosure controls.
+- `public/app.js` loads definitions, stores completions and updates the current view when a card emits `completion-change`.
+- `public/engine.js` computes the board independently of the DOM and browser storage.
+
+To check the demo, expand The tinker's workshop in Questlines. Complete Find the bottleneck. The panel should stay open, Build a prototype should unlock and progress should increase by 15 XP. Undo to restore the starting state.

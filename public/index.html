@@ -1,14 +1,61 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Questbook</title>
-<style>
-*{box-sizing:border-box}body{background:#101b20;color:#f5f5ea;font:1rem/1.5 system-ui;margin:0}main{max-width:700px;margin:auto;padding:20px 16px 64px}header,nav,.row{display:flex;align-items:center;gap:12px}header{justify-content:space-between}strong{font: bold 1.6rem Georgia}strong span,.gold{color:#ffcd77}button,a,input{font:inherit;color:inherit;cursor:pointer}a{color:#9ce4cc;text-underline-offset:4px}button{border:0;border-radius:10px;background:#21343b;padding:11px 12px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffca70}nav{position:sticky;top:0;background:#101b20;padding:14px 0;z-index:1;gap:6px}nav button{flex:1;font-size:.9rem;font-weight:650;padding:12px 2px}button[aria-pressed=true]{color:#122720;background:#9fe4c8}
-section{border-radius:18px;background:linear-gradient(115deg,#24504b,#18353c);padding:20px;position:relative;overflow:hidden;margin-top:20px}svg{position:absolute;right:0;bottom:0;width:46%;height:100%;opacity:.78}section div{position:relative}h1{font: bold 1.85rem Georgia;margin:6px 0}p{margin:6px 0 10px;color:#d2e0df}small,.meta,footer,summary{font-size:.875rem;color:#b6cece}progress{height:9px;accent-color:#a6eac7;width:60%;display:block;margin:12px 0 5px}
-article,details{border:1px solid #32454b;border-radius:14px;background:#19292f;margin-bottom:10px;padding:16px}article .row{align-items:flex-start}h2{font-size:1.1rem;margin:0;flex:1;line-height:1.4}article p{overflow-wrap:anywhere}input{accent-color:#91dfbd;margin:0;width:26px;height:26px;flex-shrink:0}label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}summary{cursor:pointer;padding:6px 0;font-weight:650;color:#c1f2df}details article{background:#132229;padding:12px}details>p{margin-bottom:16px}.meta{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}article a{display:inline-block;padding:9px 0;font-size:.89rem}.complete h2{text-decoration:line-through;color:#a9c4bc}footer{margin-top:22px}#note{font-size:.875rem;margin:2px 0 15px}header a{font-size:.9rem}button:hover{filter:brightness(1.13)}
-</style><link rel="stylesheet" href="pixel.css">
-<main><header><strong><img src="logo.svg" alt="Questbook"></strong><a href="#help">Guide</a></header>
-<section><img class=keep src="keep.svg" alt=""><div id=stats aria-live=polite></div></section>
-<nav><button>Today</button><button>Next up</button><button>Questlines</button></nav>
-<p id="note">Progress is saved in this browser.</p>
-<div id="list"></div>
-<footer id="help">Today resets at local midnight. Next up shows one available step per questline. Open Questlines to see prerequisites. Check off a task to earn XP or uncheck it to undo.</footer>
-</main>
-<script type="module" src="app.js"></script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Questbook</title>
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="pixel.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <strong><img src="logo.svg" alt="Questbook"></strong>
+      <a href="#help">Guide</a>
+    </header>
+    <quest-progress>
+      <section aria-live="polite">
+        <img class="keep" src="keep.svg" alt="">
+        <div id="stats">
+          <time></time>
+          <h1>Daily quests</h1>
+          <span></span> · <b class="gold"></b>
+          <progress aria-label="Completion"></progress>
+        </div>
+      </section>
+    </quest-progress>
+    <nav aria-label="Quest views">
+      <button value="today" aria-pressed="true">Today</button>
+      <button value="next" aria-pressed="false">Next up</button>
+      <button value="lines" aria-pressed="false">Questlines</button>
+    </nav>
+    <p id="note" role="status">Loading quests…</p>
+    <div id="list"></div>
+    <footer id="help">
+      Today resets at local midnight. Next up shows one available quest per questline.
+      Open Questlines to see prerequisites. Check off a quest to earn XP or uncheck it to undo.
+    </footer>
+  </main>
+
+  <template id="quest-card">
+    <article>
+      <div class="meta">
+        <span class="group"></span>
+        <span><span class="estimate"></span><b class="gold"></b></span>
+      </div>
+      <label><input type="checkbox"><b></b></label>
+      <p class="objective"></p>
+      <small class="blockers" hidden></small>
+    </article>
+  </template>
+
+  <template id="questline-panel">
+    <details>
+      <summary></summary>
+      <p class="goal"></p>
+      <div class="steps"></div>
+    </details>
+  </template>
+</body>
+</html>
