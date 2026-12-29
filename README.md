@@ -4,6 +4,8 @@
 
 A mobile-first quest log for real projects. Check off daily routines, pick the next unlocked step in each project, and track XP. The pixel artwork is generated locally.
 
+[Domain glossary](docs/glossary.md) — definitions, progression rules and examples for contributors.
+
 ## Run
 
 From the repository root, run `docker compose up --build -d` and open [localhost:8080](http://localhost:8080). Stop with `docker compose down`.
